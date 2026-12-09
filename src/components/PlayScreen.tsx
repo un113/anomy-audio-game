@@ -114,6 +114,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
       ) : <p className="loading-song">曲を読み込み中…</p>}
       <button type="button" className="arrange-back-button" onClick={onBackToSongSelect} aria-label="曲選択画面に戻る" title="曲選択画面に戻る">
         <img src={assetPath('images/song-select/close-icon.png')} alt="" />
+        <span aria-hidden="true">×</span>
       </button>
     </section>
   );
