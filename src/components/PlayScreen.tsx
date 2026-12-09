@@ -49,10 +49,9 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
   };
 
   return (
-    <section id="playScreen" className={`screen ${active ? 'active' : ''} arrangement-screen`} aria-label="演奏の編成">
+    <section id="playScreen" className={`screen ${active ? 'active' : ''} arrangement-screen`} role="dialog" aria-modal="true" aria-label="演奏の編成">
       <header className="arrange-header">
         <span className="arrange-kicker">曲を選んで編成</span>
-        <button type="button" className="arrange-back-button" onClick={onBackToSongSelect}>← 曲選択へ</button>
         <span className="arrange-song-title">{currentSong?.title}</span>
       </header>
 
@@ -113,6 +112,9 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
           <span className="arrange-part-count">{assignedCount}/{currentSong.tracks.length}</span>
         </div>
       ) : <p className="loading-song">曲を読み込み中…</p>}
+      <button type="button" className="arrange-back-button" onClick={onBackToSongSelect} aria-label="曲選択画面に戻る" title="曲選択画面に戻る">
+        <img src={assetPath('images/song-select/close-icon.png')} alt="" />
+      </button>
     </section>
   );
 };
