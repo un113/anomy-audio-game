@@ -5,6 +5,7 @@ import { HomeScreen } from './components/HomeScreen';
 import { PlayScreen } from './components/PlayScreen';
 import { GrowScreen } from './components/GrowScreen';
 import { PerformanceScreen } from './components/PerformanceScreen';
+import { SongSelectScreen } from './components/SongSelectScreen';
 import * as Tone from 'tone';
 import { assetPath } from './assetPath';
 
@@ -55,7 +56,7 @@ const FALLBACK_MASTER: MasterData = {
 };
 
 export const App: React.FC = () => {
-  const [activeScreen, setActiveScreen] = useState<'home' | 'arrange' | 'performance' | 'grow'>('home');
+  const [activeScreen, setActiveScreen] = useState<'home' | 'songs' | 'arrange' | 'performance' | 'grow'>('home');
   const [songs, setSongs] = useState<SongConfig[]>([]);
   const [currentSong, setCurrentSong] = useState<SongConfig | null>(null);
   const [formation, setFormation] = useState<Record<number, string | null>>({});
@@ -158,8 +159,8 @@ export const App: React.FC = () => {
         </button>
         <button
           id="showPlayScreenBtn"
-          className={activeScreen === 'arrange' || activeScreen === 'performance' ? 'nav-active' : ''}
-          onClick={() => setActiveScreen('arrange')}
+          className={activeScreen === 'songs' || activeScreen === 'arrange' || activeScreen === 'performance' ? 'nav-active' : ''}
+          onClick={() => setActiveScreen('songs')}
         >
           🎵 演奏画面へ
         </button>
@@ -174,13 +175,25 @@ export const App: React.FC = () => {
 
       <HomeScreen
         active={activeScreen === 'home'}
-        onNavigate={screen => setActiveScreen(screen === 'play' ? 'arrange' : 'grow')}
+        onNavigate={screen => setActiveScreen(screen === 'play' ? 'songs' : 'grow')}
         stats={stats}
         onUpdateStats={handleUpdateStats}
         effects={effects}
         onUpdateEffect={handleUpdateEffect}
         songs={songs}
         setStatus={setStatus}
+      />
+
+      <SongSelectScreen
+        active={activeScreen === 'songs'}
+        songs={songs}
+        currentSong={currentSong}
+        onChooseSong={song => {
+          initSongFormation(song);
+          setStatus(`${song.title}を選びました`);
+          setActiveScreen('arrange');
+        }}
+        onBack={() => setActiveScreen('home')}
       />
 
       <PlayScreen
