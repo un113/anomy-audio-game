@@ -103,8 +103,17 @@ export const App: React.FC = () => {
   const initSongFormation = (song: SongConfig) => {
     setCurrentSong(song);
     const newFormation: Record<number, string | null> = {};
+    const assignedAnomy = new Set<string>();
     song.tracks.forEach((track, index) => {
-      newFormation[index] = track.defaultInstrument || null;
+      const initialItem = track.defaultInstrument || null;
+      if (track.slotType === 'anomy' && initialItem) {
+        if (assignedAnomy.has(initialItem)) {
+          newFormation[index] = null;
+          return;
+        }
+        assignedAnomy.add(initialItem);
+      }
+      newFormation[index] = initialItem;
     });
     setFormation(newFormation);
   };
@@ -204,9 +213,7 @@ export const App: React.FC = () => {
 
       <PlayScreen
         active={activeScreen === 'arrange'}
-        songs={songs}
         currentSong={currentSong}
-        onSelectSong={initSongFormation}
         formation={formation}
         setFormation={setFormation}
         stats={stats}
@@ -238,4 +245,3 @@ export const App: React.FC = () => {
 };
 
 export default App;
-

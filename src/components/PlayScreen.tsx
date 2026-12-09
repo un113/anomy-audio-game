@@ -5,9 +5,7 @@ import { assetPath } from '../assetPath';
 
 interface PlayScreenProps {
   active: boolean;
-  songs: SongConfig[];
   currentSong: SongConfig | null;
-  onSelectSong: (song: SongConfig) => void;
   formation: Record<number, string | null>;
   setFormation: React.Dispatch<React.SetStateAction<Record<number, string | null>>>;
   stats: AllAnomyStats;
@@ -21,7 +19,7 @@ const SLOT_POSITIONS = [
 ];
 
 export const PlayScreen: React.FC<PlayScreenProps> = ({
-  active, songs, currentSong, onSelectSong, formation, setFormation, stats, setStatus, onStartPerformance,
+  active, currentSong, formation, setFormation, stats, setStatus, onStartPerformance,
 }) => {
   const [selectedTrack, setSelectedTrack] = useState(0);
   const allItems: PlayableItem[] = useMemo(() => [...ANOMY_SLOTS, ...NORMAL_INSTRUMENTS], []);
@@ -37,16 +35,13 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
   const choices = track ? allowedItems.filter(item => item.type === track.slotType) : [];
   const assignedCount = Object.values(formation).filter(Boolean).length;
 
-  const handleSongChange = (songId: string) => {
-    const song = songs.find(candidate => candidate.id === songId);
-    if (!song) return;
-    onSelectSong(song);
-    setSelectedTrack(0);
-    setStatus(`${song.title}を選びました`);
-  };
-
   const assignItem = (item: PlayableItem) => {
     if (!track) return;
+    const alreadyAssigned = item.type === 'anomy' && Object.entries(formation).some(([index, id]) => Number(index) !== selectedTrack && id === item.id);
+    if (alreadyAssigned) {
+      setStatus(`${item.name}は別のパートに編成済みです`);
+      return;
+    }
     setFormation(previous => ({ ...previous, [selectedTrack]: item.id }));
     setStatus(`${track.name}に${item.name}を編成しました`);
   };
@@ -55,12 +50,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
     <section id="playScreen" className={`screen ${active ? 'active' : ''} arrangement-screen`} aria-label="演奏の編成">
       <header className="arrange-header">
         <span className="arrange-kicker">曲を選んで編成</span>
-        <label className="song-picker">
-          <span className="sr-only">演奏する曲</span>
-          <select id="songSelect" value={currentSong?.id || ''} onChange={event => handleSongChange(event.target.value)}>
-            {songs.map(song => <option key={song.id} value={song.id}>{song.title}</option>)}
-          </select>
-        </label>
+        <span className="arrange-song-title">{currentSong?.title}</span>
       </header>
 
       {currentSong ? (
@@ -100,11 +90,13 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
             <div className="arrange-choice-grid">
               {choices.map(item => {
                 const isAssigned = formation[selectedTrack] === item.id;
+                const assignedElsewhere = item.type === 'anomy' && Object.entries(formation).some(([index, id]) => Number(index) !== selectedTrack && id === item.id);
                 return (
-                  <button key={item.id} type="button" className={`arrange-choice ${item.type} ${isAssigned ? 'chosen' : ''}`} aria-pressed={isAssigned} onClick={() => assignItem(item)}>
+                  <button key={item.id} type="button" className={`arrange-choice ${item.type} ${isAssigned ? 'chosen' : ''} ${assignedElsewhere ? 'unavailable' : ''}`} aria-pressed={isAssigned} disabled={assignedElsewhere} title={assignedElsewhere ? '別のパートに編成済みです' : undefined} onClick={() => assignItem(item)}>
                     <img src={item.icon} alt="" />
                     <span>{item.name}</span>
                     {item.type === 'anomy' && <small>やわらかさ {stats[item.id]?.softness ?? 0}・ひびき {stats[item.id]?.echo ?? 0}</small>}
+                    {assignedElsewhere && <small>別パートに編成済み</small>}
                   </button>
                 );
               })}
