@@ -11,6 +11,7 @@ interface PlayScreenProps {
   stats: AllAnomyStats;
   setStatus: (status: string) => void;
   onStartPerformance: () => void;
+  onBackToSongSelect: () => void;
 }
 
 const SLOT_POSITIONS = [
@@ -20,6 +21,7 @@ const SLOT_POSITIONS = [
 
 export const PlayScreen: React.FC<PlayScreenProps> = ({
   active, currentSong, formation, setFormation, stats, setStatus, onStartPerformance,
+  onBackToSongSelect,
 }) => {
   const [selectedTrack, setSelectedTrack] = useState(0);
   const allItems: PlayableItem[] = useMemo(() => [...ANOMY_SLOTS, ...NORMAL_INSTRUMENTS], []);
@@ -50,6 +52,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
     <section id="playScreen" className={`screen ${active ? 'active' : ''} arrangement-screen`} aria-label="演奏の編成">
       <header className="arrange-header">
         <span className="arrange-kicker">曲を選んで編成</span>
+        <button type="button" className="arrange-back-button" onClick={onBackToSongSelect}>← 曲選択へ</button>
         <span className="arrange-song-title">{currentSong?.title}</span>
       </header>
 

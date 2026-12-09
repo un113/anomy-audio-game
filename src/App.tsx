@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { MasterData, SongConfig, AllAnomyEffects, AllAnomyStats, AnomyEffectId } from './types';
 import { DEFAULT_STATS, EFFECTS_STORAGE_KEY, STORAGE_KEY } from './constants';
 import { HomeScreen } from './components/HomeScreen';
-import { PlayScreen } from './components/PlayScreen';
 import { GrowScreen } from './components/GrowScreen';
 import { PerformanceScreen } from './components/PerformanceScreen';
 import * as Tone from 'tone';
@@ -55,8 +54,9 @@ const FALLBACK_MASTER: MasterData = {
 };
 
 export const App: React.FC = () => {
-  const [activeScreen, setActiveScreen] = useState<'home' | 'arrange' | 'performance' | 'grow'>('home');
+  const [activeScreen, setActiveScreen] = useState<'home' | 'performance' | 'grow'>('home');
   const [songSelectOpen, setSongSelectOpen] = useState(false);
+  const [arrangementOpen, setArrangementOpen] = useState(false);
   const [songs, setSongs] = useState<SongConfig[]>([]);
   const [currentSong, setCurrentSong] = useState<SongConfig | null>(null);
   const [formation, setFormation] = useState<Record<number, string | null>>({});
@@ -162,22 +162,22 @@ export const App: React.FC = () => {
       <div id="navButtons">
         <button
           id="showHomeScreenBtn"
-          className={activeScreen === 'home' ? 'nav-active' : ''}
-          onClick={() => { setSongSelectOpen(false); setActiveScreen('home'); }}
+          className={activeScreen === 'home' && !songSelectOpen && !arrangementOpen ? 'nav-active' : ''}
+          onClick={() => { setSongSelectOpen(false); setArrangementOpen(false); setActiveScreen('home'); }}
         >
           🏠 ルーム
         </button>
         <button
           id="showPlayScreenBtn"
-          className={songSelectOpen || activeScreen === 'arrange' || activeScreen === 'performance' ? 'nav-active' : ''}
-          onClick={() => { setActiveScreen('home'); setSongSelectOpen(true); }}
+          className={songSelectOpen || arrangementOpen || activeScreen === 'performance' ? 'nav-active' : ''}
+          onClick={() => { setActiveScreen('home'); setArrangementOpen(false); setSongSelectOpen(true); }}
         >
           🎵 演奏画面へ
         </button>
         <button
           id="showGrowScreenBtn"
           className={activeScreen === 'grow' ? 'nav-active' : ''}
-          onClick={() => { setSongSelectOpen(false); setActiveScreen('grow'); }}
+          onClick={() => { setSongSelectOpen(false); setArrangementOpen(false); setActiveScreen('grow'); }}
         >
           🌱 育成画面へ
         </button>
@@ -188,9 +188,11 @@ export const App: React.FC = () => {
         onNavigate={screen => {
           if (screen === 'play') {
             setActiveScreen('home');
+            setArrangementOpen(false);
             setSongSelectOpen(true);
           } else {
             setSongSelectOpen(false);
+            setArrangementOpen(false);
             setActiveScreen('grow');
           }
         }}
@@ -201,24 +203,23 @@ export const App: React.FC = () => {
         songs={songs}
         setStatus={setStatus}
         songSelectOpen={songSelectOpen}
+        arrangementOpen={arrangementOpen}
         currentSong={currentSong}
+        formation={formation}
+        setFormation={setFormation}
+        onStartPerformance={() => {
+          setSongSelectOpen(false);
+          setArrangementOpen(false);
+          void startPerformance();
+        }}
         onCloseSongSelect={() => setSongSelectOpen(false)}
         onChooseSong={song => {
           initSongFormation(song);
           setStatus(`${song.title}を選びました`);
           setSongSelectOpen(false);
-          setActiveScreen('arrange');
+          setArrangementOpen(true);
         }}
-      />
-
-      <PlayScreen
-        active={activeScreen === 'arrange'}
-        currentSong={currentSong}
-        formation={formation}
-        setFormation={setFormation}
-        stats={stats}
-        setStatus={setStatus}
-        onStartPerformance={() => { void startPerformance(); }}
+        onBackToSongSelect={() => { setArrangementOpen(false); setSongSelectOpen(true); }}
       />
 
       <PerformanceScreen
@@ -227,7 +228,7 @@ export const App: React.FC = () => {
         formation={formation}
         stats={stats}
         effects={effects}
-        onBackToArrangement={() => setActiveScreen('arrange')}
+        onBackToArrangement={() => { setActiveScreen('home'); setArrangementOpen(true); }}
         setStatus={setStatus}
       />
 

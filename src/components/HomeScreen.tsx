@@ -6,6 +6,7 @@ import { AnomyInstrument, createAnomyInstrument, createInstrumentFromSelection }
 import { playUiClick } from '../uiSound';
 import { assetPath } from '../assetPath';
 import { SongSelectScreen } from './SongSelectScreen';
+import { PlayScreen } from './PlayScreen';
 
 interface HomeScreenProps {
   active: boolean;
@@ -17,9 +18,14 @@ interface HomeScreenProps {
   songs: SongConfig[];
   setStatus: (status: string) => void;
   songSelectOpen: boolean;
+  arrangementOpen: boolean;
   currentSong: SongConfig | null;
+  formation: Record<number, string | null>;
+  setFormation: React.Dispatch<React.SetStateAction<Record<number, string | null>>>;
+  onStartPerformance: () => void;
   onCloseSongSelect: () => void;
   onChooseSong: (song: SongConfig) => void;
+  onBackToSongSelect: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -32,9 +38,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   songs,
   setStatus,
   songSelectOpen,
+  arrangementOpen,
   currentSong,
+  formation,
+  setFormation,
+  onStartPerformance,
   onCloseSongSelect,
   onChooseSong,
+  onBackToSongSelect,
 }) => {
   // Anomy wandering state
   const [anomyX, setAnomyX] = useState<number>(270);
@@ -225,14 +236,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }, [active]);
 
   useEffect(() => {
-    roomContentRef.current?.toggleAttribute('inert', songSelectOpen);
-    if (songSelectOpen) setCareTabOpen(false);
-  }, [songSelectOpen]);
+    const overlayOpen = songSelectOpen || arrangementOpen;
+    roomContentRef.current?.toggleAttribute('inert', overlayOpen);
+    if (overlayOpen) setCareTabOpen(false);
+  }, [songSelectOpen, arrangementOpen]);
 
   return (
     <section id="homeScreen" className={`screen ${active ? 'active' : ''}`}>
       <div id="pixelStage">
-        <div id="roomContent" ref={roomContentRef} aria-hidden={songSelectOpen}>
+        <div id="roomContent" ref={roomContentRef} aria-hidden={songSelectOpen || arrangementOpen}>
         {/* Layer 0: Sky and Floor */}
         <img src={assetPath('images/dot_bg.png')} alt="背景" className="pixel-layer layer-bg" />
 
@@ -325,6 +337,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           currentSong={currentSong}
           onChooseSong={onChooseSong}
           onClose={onCloseSongSelect}
+        />
+        <PlayScreen
+          active={active && arrangementOpen}
+          currentSong={currentSong}
+          formation={formation}
+          setFormation={setFormation}
+          stats={stats}
+          setStatus={setStatus}
+          onStartPerformance={onStartPerformance}
+          onBackToSongSelect={onBackToSongSelect}
         />
       </div>
 
@@ -549,4 +571,3 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     </section>
   );
 };
-

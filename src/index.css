@@ -1,7 +1,7 @@
 body {
   margin: 0;
   background: #eef2f7;
-  font-family: sans-serif;
+  font-family: "DotGothic16", sans-serif;
   user-select: none;
 }
 
@@ -853,10 +853,13 @@ body {
 .loading-song { padding: 30px; text-align: center; }
 
 /* Aseprite based arrangement screen */
-.arrangement-screen { position: relative; width: 640px; height: 360px; overflow: hidden; background: #fff; }
+.arrangement-screen { position: absolute; z-index: 60; inset: 0; width: 640px; height: 360px; overflow: hidden; background: rgba(35, 28, 45, .42); }
 .arrangement-screen .arrange-header { position: absolute; z-index: 3; inset: 14px 18px auto; height: 24px; margin: 0; pointer-events: none; }
 .arrangement-screen .arrange-kicker { color: #533e4f; font-size: 11px; line-height: 24px; letter-spacing: .06em; }
 .arrangement-screen .arrange-song-title { max-width: 280px; overflow: hidden; color: #533e4f; font-size: 11px; font-weight: 800; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
+.arrangement-screen .arrange-back-button { padding: 1px 6px; border: 1px solid #d78f9a; border-radius: 3px; background: #fff1f1; color: #594352; cursor: pointer; font-size: 10px; font-weight: 700; }
+.arrangement-screen .arrange-back-button:hover { background: #fff; }
+.arrangement-screen .arrange-back-button:focus-visible { outline: 2px solid #51446a; outline-offset: 1px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .arrangement-canvas { position: relative; width: 640px; height: 360px; overflow: hidden; }
 .arrange-art-layer { position: absolute; z-index: 0; inset: 0; width: 640px; height: 360px; max-width: none; pointer-events: none; image-rendering: pixelated; }
