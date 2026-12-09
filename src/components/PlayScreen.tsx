@@ -67,8 +67,6 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
         <div className="arrangement-canvas" aria-label={`${currentSong.title}の編成`}>
           <img className="arrange-art-layer" src={assetPath('images/arrangement/frame.png')} alt="" />
           <img className="arrange-art-layer" src={assetPath('images/arrangement/inventory-panel.png')} alt="" />
-          <img className="arrange-art-layer" src={assetPath('images/arrangement/item-tile.png')} alt="" />
-
           <div className="arrange-slot-layer" role="group" aria-label="編成するパート">
             {Array.from({ length: Math.min(4, currentSong.tracks.length) }, (_, index) => {
               const part = currentSong.tracks[index];
