@@ -12,6 +12,7 @@ export interface SongConfig {
   title: string;
   filename: string;
   bgm?: string;
+  coverImage?: string;
   tracks: TrackConfig[];
   availableInstruments?: string[];
 }
@@ -53,3 +54,4 @@ export interface DraggedItemInfo {
   type: 'anomy' | 'instrument';
   fromTrackIndex: number | null;
 }
+

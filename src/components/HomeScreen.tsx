@@ -5,6 +5,7 @@ import { ANOMY_SLOTS, NORMAL_INSTRUMENTS } from '../constants';
 import { AnomyInstrument, createAnomyInstrument, createInstrumentFromSelection } from '../audio';
 import { playUiClick } from '../uiSound';
 import { assetPath } from '../assetPath';
+import { SongSelectScreen } from './SongSelectScreen';
 
 interface HomeScreenProps {
   active: boolean;
@@ -15,6 +16,10 @@ interface HomeScreenProps {
   onUpdateEffect: (anomyId: string, effect: AnomyEffectId | null) => void;
   songs: SongConfig[];
   setStatus: (status: string) => void;
+  songSelectOpen: boolean;
+  currentSong: SongConfig | null;
+  onCloseSongSelect: () => void;
+  onChooseSong: (song: SongConfig) => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -24,7 +29,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onUpdateStats,
   effects,
   onUpdateEffect,
+  songs,
   setStatus,
+  songSelectOpen,
+  currentSong,
+  onCloseSongSelect,
+  onChooseSong,
 }) => {
   // Anomy wandering state
   const [anomyX, setAnomyX] = useState<number>(270);
@@ -40,6 +50,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [careTabOpen, setCareTabOpen] = useState(false);
 
   const targetXRef = useRef<number>(270);
+  const roomContentRef = useRef<HTMLDivElement>(null);
 
   // Wandering AI loop with natural breathing squish
   useEffect(() => {
@@ -213,9 +224,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     if (!active) setCareTabOpen(false);
   }, [active]);
 
+  useEffect(() => {
+    roomContentRef.current?.toggleAttribute('inert', songSelectOpen);
+    if (songSelectOpen) setCareTabOpen(false);
+  }, [songSelectOpen]);
+
   return (
     <section id="homeScreen" className={`screen ${active ? 'active' : ''}`}>
       <div id="pixelStage">
+        <div id="roomContent" ref={roomContentRef} aria-hidden={songSelectOpen}>
         {/* Layer 0: Sky and Floor */}
         <img src={assetPath('images/dot_bg.png')} alt="背景" className="pixel-layer layer-bg" />
 
@@ -300,6 +317,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
           </div>
         )}
+        </div>
+
+        <SongSelectScreen
+          active={active && songSelectOpen}
+          songs={songs}
+          currentSong={currentSong}
+          onChooseSong={onChooseSong}
+          onClose={onCloseSongSelect}
+        />
       </div>
 
       {/* Modal: Collection (宝箱) */}
@@ -523,3 +549,4 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     </section>
   );
 };
+

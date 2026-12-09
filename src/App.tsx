@@ -5,7 +5,6 @@ import { HomeScreen } from './components/HomeScreen';
 import { PlayScreen } from './components/PlayScreen';
 import { GrowScreen } from './components/GrowScreen';
 import { PerformanceScreen } from './components/PerformanceScreen';
-import { SongSelectScreen } from './components/SongSelectScreen';
 import * as Tone from 'tone';
 import { assetPath } from './assetPath';
 
@@ -56,7 +55,8 @@ const FALLBACK_MASTER: MasterData = {
 };
 
 export const App: React.FC = () => {
-  const [activeScreen, setActiveScreen] = useState<'home' | 'songs' | 'arrange' | 'performance' | 'grow'>('home');
+  const [activeScreen, setActiveScreen] = useState<'home' | 'arrange' | 'performance' | 'grow'>('home');
+  const [songSelectOpen, setSongSelectOpen] = useState(false);
   const [songs, setSongs] = useState<SongConfig[]>([]);
   const [currentSong, setCurrentSong] = useState<SongConfig | null>(null);
   const [formation, setFormation] = useState<Record<number, string | null>>({});
@@ -130,6 +130,7 @@ export const App: React.FC = () => {
           ...song,
           filename: assetPath(song.filename),
           bgm: song.bgm ? assetPath(song.bgm) : undefined,
+          coverImage: song.coverImage ? assetPath(song.coverImage) : undefined,
         }));
         setSongs(normalizedSongs);
         if (normalizedSongs.length > 0) {
@@ -153,21 +154,21 @@ export const App: React.FC = () => {
         <button
           id="showHomeScreenBtn"
           className={activeScreen === 'home' ? 'nav-active' : ''}
-          onClick={() => setActiveScreen('home')}
+          onClick={() => { setSongSelectOpen(false); setActiveScreen('home'); }}
         >
           🏠 ルーム
         </button>
         <button
           id="showPlayScreenBtn"
-          className={activeScreen === 'songs' || activeScreen === 'arrange' || activeScreen === 'performance' ? 'nav-active' : ''}
-          onClick={() => setActiveScreen('songs')}
+          className={songSelectOpen || activeScreen === 'arrange' || activeScreen === 'performance' ? 'nav-active' : ''}
+          onClick={() => { setActiveScreen('home'); setSongSelectOpen(true); }}
         >
           🎵 演奏画面へ
         </button>
         <button
           id="showGrowScreenBtn"
           className={activeScreen === 'grow' ? 'nav-active' : ''}
-          onClick={() => setActiveScreen('grow')}
+          onClick={() => { setSongSelectOpen(false); setActiveScreen('grow'); }}
         >
           🌱 育成画面へ
         </button>
@@ -175,25 +176,30 @@ export const App: React.FC = () => {
 
       <HomeScreen
         active={activeScreen === 'home'}
-        onNavigate={screen => setActiveScreen(screen === 'play' ? 'songs' : 'grow')}
+        onNavigate={screen => {
+          if (screen === 'play') {
+            setActiveScreen('home');
+            setSongSelectOpen(true);
+          } else {
+            setSongSelectOpen(false);
+            setActiveScreen('grow');
+          }
+        }}
         stats={stats}
         onUpdateStats={handleUpdateStats}
         effects={effects}
         onUpdateEffect={handleUpdateEffect}
         songs={songs}
         setStatus={setStatus}
-      />
-
-      <SongSelectScreen
-        active={activeScreen === 'songs'}
-        songs={songs}
+        songSelectOpen={songSelectOpen}
         currentSong={currentSong}
+        onCloseSongSelect={() => setSongSelectOpen(false)}
         onChooseSong={song => {
           initSongFormation(song);
           setStatus(`${song.title}を選びました`);
+          setSongSelectOpen(false);
           setActiveScreen('arrange');
         }}
-        onBack={() => setActiveScreen('home')}
       />
 
       <PlayScreen
@@ -232,3 +238,4 @@ export const App: React.FC = () => {
 };
 
 export default App;
+
