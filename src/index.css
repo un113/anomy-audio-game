@@ -883,7 +883,8 @@ body {
 .arrange-choice.instrument { background: #d66c88; }
 .arrange-choice:hover, .arrange-choice.chosen { outline: 3px solid #fff; outline-offset: -4px; filter: brightness(1.12); }
 .arrange-choice:focus-visible { outline: 3px solid #342a56; outline-offset: -4px; }
-.arrange-choice:disabled { background: #a6a5ad; color: #e6e4e8; cursor: not-allowed; filter: grayscale(1); opacity: .7; }
+.arrange-choice.swap-available { border: 2px dashed #ffe782; background: #8972bd; }
+.arrange-choice.swap-available small { color: #fff7cb; font-weight: 800; }
 .arrange-choice img { width: 40px; height: 38px; object-fit: contain; image-rendering: pixelated; }
 .arrange-choice span { max-width: 100%; font-size: 9px; font-weight: 800; overflow-wrap: anywhere; }
 .arrange-choice small { font-size: 7px; line-height: 1.1; }

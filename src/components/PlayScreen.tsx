@@ -39,9 +39,21 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
 
   const assignItem = (item: PlayableItem) => {
     if (!track) return;
-    const alreadyAssigned = item.type === 'anomy' && Object.entries(formation).some(([index, id]) => Number(index) !== selectedTrack && id === item.id);
-    if (alreadyAssigned) {
-      setStatus(`${item.name}は別のパートに編成済みです`);
+    const assignedElsewhere = item.type === 'anomy'
+      ? Object.entries(formation).find(([index, id]) => Number(index) !== selectedTrack && id === item.id)
+      : undefined;
+    if (assignedElsewhere) {
+      const sourceTrack = Number(assignedElsewhere[0]);
+      const displacedId = formation[selectedTrack];
+      setFormation(previous => ({
+        ...previous,
+        [selectedTrack]: item.id,
+        [sourceTrack]: displacedId ?? null,
+      }));
+      const displacedItem = displacedId ? findItemById(displacedId) : null;
+      setStatus(displacedItem
+        ? `${item.name}と${displacedItem.name}を入れ替えました`
+        : `${item.name}を別のパートへ移しました`);
       return;
     }
     setFormation(previous => ({ ...previous, [selectedTrack]: item.id }));
@@ -94,11 +106,12 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
                 const isAssigned = formation[selectedTrack] === item.id;
                 const assignedElsewhere = item.type === 'anomy' && Object.entries(formation).some(([index, id]) => Number(index) !== selectedTrack && id === item.id);
                 return (
-                  <button key={item.id} type="button" className={`arrange-choice ${item.type} ${isAssigned ? 'chosen' : ''} ${assignedElsewhere ? 'unavailable' : ''}`} aria-pressed={isAssigned} disabled={assignedElsewhere} title={assignedElsewhere ? '別のパートに編成済みです' : undefined} onClick={() => assignItem(item)}>
+                  <button key={item.id} type="button" className={`arrange-choice ${item.type} ${isAssigned ? 'chosen' : ''} ${assignedElsewhere ? 'swap-available' : ''}`} aria-pressed={isAssigned} title={assignedElsewhere ? 'クリックすると担当パートを入れ替えます' : undefined} onClick={() => assignItem(item)}>
                     <img src={item.icon} alt="" />
                     <span>{item.name}</span>
-                    {item.type === 'anomy' && <small>やわらかさ {stats[item.id]?.softness ?? 0}・ひびき {stats[item.id]?.echo ?? 0}</small>}
-                    {assignedElsewhere && <small>別パートに編成済み</small>}
+                    {assignedElsewhere
+                      ? <small>クリックで入れ替え</small>
+                      : item.type === 'anomy' && <small>やわらかさ {stats[item.id]?.softness ?? 0}・ひびき {stats[item.id]?.echo ?? 0}</small>}
                   </button>
                 );
               })}
