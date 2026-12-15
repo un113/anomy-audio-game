@@ -227,7 +227,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       anomy_1: { ...currentStats, [statName]: Math.min(100, currentStats[statName] + 10) },
     });
     void handleAnomyClick();
-  };;
+  };
 
   useEffect(() => {
     if (!active) setCareTabOpen(false);
