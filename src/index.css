@@ -899,29 +899,18 @@ body {
 .performance-state { padding: 6px 10px; border-radius: 14px; background: #eee7f5; color: #59486b; font-size: 11px; font-weight: 800; white-space: nowrap; }
 .performance-state.playing { background: #e2f3d4; color: #38632b; }
 .performance-state.error { background: #ffe2e2; color: #8b3030; }
-.performance-stage { position: relative; display: grid; height: 390px; place-items: center; overflow: hidden; border: 3px solid #3e3048; background: #bbf2ed; }
-.performance-sky { position: absolute; inset: 0 0 32% 0; overflow: hidden; }
-.performance-sun { position: absolute; top: 32px; left: 12%; width: 45px; height: 45px; border: 2px solid #584a63; border-radius: 50%; background: #ffe476; box-shadow: 0 0 0 7px #ffe47655; }
-.performance-cloud { position: absolute; top: 58px; width: 110px; height: 24px; border-radius: 50%; background: #f7ffff; box-shadow: 20px -7px 0 -4px #f7ffff, -20px 5px 0 -6px #f7ffff; }
-.cloud-one { right: 16%; }
-.cloud-two { top: 124px; left: 22%; transform: scale(.7); }
-.performance-ground { position: absolute; inset: 68% 0 0; background: #ffa678; border-top: 3px solid #67495b; }
-.performance-anomy { position: absolute; z-index: 2; top: 45%; display: flex; flex-direction: column; align-items: center; }
-.performance-anomy img { width: 104px; height: 100px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(3px 4px 0 #493651); }
-.performance-anomy.entering { animation: anomyEntrance .9s cubic-bezier(.18,.74,.24,1.2) both; }
-.entrance-caption, .finished-caption { margin-top: 8px; padding: 6px 10px; border: 2px solid #44354e; border-radius: 4px; background: #fffdea; color: #3f304a; font-size: 12px; font-weight: 800; white-space: nowrap; }
-.error-caption { background: #fff0f0; color: #8b3030; }
-.finished-caption { position: absolute; z-index: 3; top: 18%; font-size: 18px; }
-.performance-note { position: absolute; z-index: 1; color: #71568a; font-family: serif; font-size: 36px; opacity: 0; }
-.performance-screen.playing .performance-note { animation: noteFloat 2s ease-in-out infinite; }
-.performance-screen.playing .note-one { top: 32%; left: 25%; }
-.performance-screen.playing .note-two { top: 40%; right: 23%; animation-delay: .7s; }
-@keyframes anomyEntrance { from { transform: translateY(130px) scale(.65); opacity: .2; } 70% { transform: translateY(-14px) scale(1.08); opacity: 1; } to { transform: translateY(0) scale(1); opacity: 1; } }
-@keyframes noteFloat { 0%,100% { opacity: 0; transform: translateY(15px); } 35%,70% { opacity: .8; } 100% { transform: translateY(-24px); } }
+.performance-stage { position: relative; display: grid; min-height: 300px; place-items: center; overflow: hidden; border: 2px solid #514057; background: #f7f4fa; }
+.performance-stage::before { position: absolute; inset: 7px; border: 1px solid #ded5e5; content: ''; pointer-events: none; }
+.performance-placeholder-label { position: absolute; top: 17px; left: 20px; color: #846c96; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.performance-placeholder-content { display: flex; max-width: 80%; flex-direction: column; align-items: center; gap: 10px; color: #55465f; text-align: center; }
+.performance-placeholder-mark { display: grid; width: 56px; height: 56px; place-items: center; border: 2px solid #8d7b99; background: #eee8f3; color: #604c70; font-size: 27px; font-weight: 800; }
+.performance-placeholder-content strong { font-size: 18px; }
+.performance-placeholder-content > span:last-child { color: #796b82; font-size: 12px; }
+.performance-stage.error .performance-placeholder-mark { border-color: #a45a5a; background: #fff0f0; color: #8b3030; }
 .performance-progress { margin-top: 13px; }
 .performance-progress-label { margin-bottom: 6px; color: #695b74; font-size: 11px; }
-.performance-progress-track { height: 10px; overflow: hidden; border: 1px solid #9d8ca9; border-radius: 6px; background: #fff; }
-.performance-progress-track span { display: block; height: 100%; border-radius: inherit; background: #a780c7; transition: width .15s linear; }
+.performance-progress-track { height: 8px; overflow: hidden; border: 1px solid #9d8ca9; background: #fff; }
+.performance-progress-track span { display: block; height: 100%; background: #8d7b99; transition: width .15s linear; }
 .performance-footer { justify-content: flex-start; margin-top: 14px; }
 .performance-replay { background: #e9ddf5; }
 @media (max-width: 620px) {
@@ -931,5 +920,5 @@ body {
   .score-part-label { padding: 4px; }
   .score-notes { display: none; }
   .member-heading { align-items: flex-start; flex-direction: column; }
-  .performance-stage { height: 320px; }
+  .performance-stage { min-height: 240px; }
 }

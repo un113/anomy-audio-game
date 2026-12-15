@@ -4,7 +4,6 @@ import { Midi } from '@tonejs/midi';
 import { AllAnomyEffects, AllAnomyStats, SongConfig } from '../types';
 import { createInstrumentFromSelection, PlayableInstrument } from '../audio';
 import { findItemById } from '../constants';
-import { assetPath } from '../assetPath';
 
 type PerformancePhase = 'entrance' | 'loading' | 'playing' | 'finished' | 'error';
 
@@ -143,17 +142,12 @@ export const PerformanceScreen: React.FC<PerformanceScreenProps> = ({
         <span className={`performance-state ${phase}`}>{phase === 'entrance' ? '登場' : phase === 'loading' ? '準備中' : phase === 'playing' ? '演奏中' : phase === 'finished' ? '演奏終了' : '再生できません'}</span>
       </header>
       <div className={`performance-stage ${phase}`}>
-        <div className="performance-sky" aria-hidden="true"><span className="performance-sun" /><span className="performance-cloud cloud-one" /><span className="performance-cloud cloud-two" /></div>
-        <div className="performance-ground" aria-hidden="true" />
-        <div className="performance-note note-one" aria-hidden="true">♪</div>
-        <div className="performance-note note-two" aria-hidden="true">♫</div>
-        <div className={`performance-anomy ${phase === 'entrance' ? 'entering' : ''}`}>
-          <img src={assetPath('images/dot_anomy.png')} alt="アノミー" />
-          {phase === 'entrance' && <span className="entrance-caption">アノミー、登場！</span>}
-          {phase === 'loading' && <span className="entrance-caption">曲を準備中…</span>}
-          {phase === 'error' && <span className="entrance-caption error-caption">曲を読み込めませんでした</span>}
+        <span className="performance-placeholder-label">PERFORMANCE / 仮画面</span>
+        <div className="performance-placeholder-content" aria-live="polite">
+          <span className="performance-placeholder-mark" aria-hidden="true">{phase === 'playing' ? '♪' : phase === 'finished' ? '✓' : phase === 'error' ? '!' : '…'}</span>
+          <strong>{phase === 'entrance' ? '演奏を開始します' : phase === 'loading' ? '曲を準備しています' : phase === 'playing' ? '演奏中' : phase === 'finished' ? '演奏が終わりました' : '曲を再生できませんでした'}</strong>
+          <span>{assignedNames.length ? assignedNames.join(' ・ ') : '編成されたメンバーはいません'}</span>
         </div>
-        {phase === 'finished' && <div className="finished-caption">おつかれさま！</div>}
       </div>
       <div className="performance-progress">
         <div className="performance-progress-label"><span>{phase === 'playing' ? '伴奏とメロディを再生中' : phase === 'finished' ? '演奏が終わりました' : '曲の準備をしています'}</span><span>{phase === 'playing' ? `${Math.floor(elapsed)}秒` : ''}</span></div>
