@@ -422,6 +422,30 @@ body {
   gap: 10px;
 }
 
+.status-waveform-panel {
+  margin-top: 14px;
+  padding: 8px;
+  border: 2px solid #403149;
+  background: #332a3b;
+  color: #fff8e8;
+}
+
+.status-waveform-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 10px;
+}
+
+.status-waveform-heading span { color: #c9e99c; font-size: 9px; font-weight: 700; }
+.status-waveform { display: block; width: 100%; height: 62px; border: 1px solid #6d5c78; background: #211c28; }
+.waveform-center-line { stroke: #51465c; stroke-width: 1; }
+.waveform-line { fill: none; stroke: #b3ed80; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.status-waveform.live .waveform-line { stroke: #ff8ac7; }
+.status-waveform-hint { display: block; margin-top: 5px; color: #c9becf; font-size: 9px; }
+
 .stat-row {
   display: flex;
   align-items: center;

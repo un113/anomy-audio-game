@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import * as Tone from 'tone';
 import { AllAnomyEffects, AllAnomyStats, AnomyEffectId, SongConfig } from '../types';
 import { ANOMY_SLOTS, NORMAL_INSTRUMENTS } from '../constants';
-import { AnomyInstrument, createAnomyInstrument, createInstrumentFromSelection } from '../audio';
+import { AnomyInstrument, PlayableInstrument, createAnomyInstrument, createInstrumentFromSelection } from '../audio';
 import { playUiClick } from '../uiSound';
 import { assetPath } from '../assetPath';
 import { SongSelectScreen } from './SongSelectScreen';
@@ -59,9 +59,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [currentInspectAnomy, setCurrentInspectAnomy] = useState<string>('anomy_1');
   const [searchStatus, setSearchStatus] = useState<string | null>(null);
   const [careTabOpen, setCareTabOpen] = useState(false);
+  const [waveformValues, setWaveformValues] = useState<number[]>([]);
+  const [isWaveformLive, setIsWaveformLive] = useState(false);
 
   const targetXRef = useRef<number>(270);
   const roomContentRef = useRef<HTMLDivElement>(null);
+  const previewInstrumentRef = useRef<PlayableInstrument | null>(null);
+  const previewTimeoutRef = useRef<number | null>(null);
+  const waveformFrameRef = useRef<number | null>(null);
+
+  const stopPreviewSound = () => {
+    if (previewTimeoutRef.current !== null) window.clearTimeout(previewTimeoutRef.current);
+    if (waveformFrameRef.current !== null) cancelAnimationFrame(waveformFrameRef.current);
+    previewTimeoutRef.current = null;
+    waveformFrameRef.current = null;
+    if (previewInstrumentRef.current && !previewInstrumentRef.current.disposed) {
+      previewInstrumentRef.current.dispose();
+    }
+    previewInstrumentRef.current = null;
+    setIsWaveformLive(false);
+    setWaveformValues([]);
+  };
 
   // Wandering AI loop with natural breathing squish
   useEffect(() => {
@@ -123,6 +141,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   useEffect(() => {
     return () => {
       if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
+      if (previewTimeoutRef.current !== null) window.clearTimeout(previewTimeoutRef.current);
+      if (waveformFrameRef.current !== null) cancelAnimationFrame(waveformFrameRef.current);
+      if (previewInstrumentRef.current && !previewInstrumentRef.current.disposed) previewInstrumentRef.current.dispose();
       clickSynthKeyRef.current = '';
       if (clickSynthRef.current && !clickSynthRef.current.disposed) {
         try {
@@ -183,10 +204,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   // Preview an instrument sound in collection
   const handlePreviewSound = async (itemId: string, phrase = false) => {
+    stopPreviewSound();
     try {
       await Tone.start();
       const inst = await createInstrumentFromSelection(itemId, stats, effects);
       if (inst) {
+        previewInstrumentRef.current = inst;
         const notes = phrase && itemId.startsWith('anomy_')
           ? ['C4', 'E4', 'G4', 'A4', 'G4', 'E4', 'C4']
           : ['C4'];
@@ -194,13 +217,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         notes.forEach((note, index) => {
           inst.triggerAttackRelease(note, phrase ? '8n' : '0.4', startAt + index * 0.28);
         });
-        setTimeout(() => {
-          try {
-            inst.dispose();
-          } catch (e) {
-            console.warn(e);
-          }
-        }, phrase ? 3200 : 1500);
+
+        if ('getWaveform' in inst && typeof inst.getWaveform === 'function') {
+          setIsWaveformLive(true);
+          let lastDraw = 0;
+          const updateWaveform = (time: number) => {
+            if (inst.disposed) return;
+            if (time - lastDraw >= 33) {
+              setWaveformValues(Array.from(inst.getWaveform()));
+              lastDraw = time;
+            }
+            waveformFrameRef.current = requestAnimationFrame(updateWaveform);
+          };
+          waveformFrameRef.current = requestAnimationFrame(updateWaveform);
+        }
+
+        previewTimeoutRef.current = window.setTimeout(stopPreviewSound, phrase ? 3200 : 1500);
       }
     } catch (e) {
       console.warn(e);
@@ -218,6 +250,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const anomy1Stats = stats['anomy_1'] || { softness: 0, echo: 0, brightness: 0 };
   const anomy2Stats = stats['anomy_2'] || { softness: 0, echo: 0, brightness: 0 };
+  const inspectedStats = currentInspectAnomy === 'anomy_1' ? anomy1Stats : anomy2Stats;
+  const waveformType: AnomyInstrument['waveformType'] = inspectedStats.softness >= 70
+    ? 'sine'
+    : inspectedStats.softness >= 35 ? 'triangle' : 'square';
+  const baseWaveform = Array.from({ length: 96 }, (_, index) => {
+    const phase = (index / 95) * Math.PI * 2;
+    const sine = Math.sin(phase);
+    if (waveformType === 'square') return sine >= 0 ? 0.9 : -0.9;
+    if (waveformType === 'triangle') return (2 / Math.PI) * Math.asin(sine);
+    return sine;
+  });
+  const visibleWaveform = isWaveformLive && waveformValues.length > 0 ? waveformValues : baseWaveform;
+  const waveformPoints = visibleWaveform.map((value, index) =>
+    `${(index / Math.max(1, visibleWaveform.length - 1)) * 320},${32 - value * 25}`
+  ).join(' ');
 
   const handleFeed = (statName: 'softness' | 'echo' | 'brightness') => {
     const currentStats = stats.anomy_1 || { softness: 0, echo: 0, brightness: 0 };
@@ -400,11 +447,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* Modal: Status (ステータス確認) */}
       {activeModal === 'status' && (
-        <div className="pixel-modal-backdrop" onClick={() => setActiveModal(null)}>
+        <div className="pixel-modal-backdrop" onClick={() => { stopPreviewSound(); setActiveModal(null); }}>
           <div className="pixel-modal" onClick={e => e.stopPropagation()}>
             <div className="pixel-modal-header">
               <h3>📊 アノミーステータス確認</h3>
-              <button className="pixel-modal-close" onClick={() => setActiveModal(null)}>
+              <button className="pixel-modal-close" onClick={() => { stopPreviewSound(); setActiveModal(null); }}>
                 ✕
               </button>
             </div>
@@ -412,13 +459,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="status-selector">
               <button
                 className={`target-btn ${currentInspectAnomy === 'anomy_1' ? 'active' : ''}`}
-                onClick={() => setCurrentInspectAnomy('anomy_1')}
+                onClick={() => { stopPreviewSound(); setCurrentInspectAnomy('anomy_1'); }}
               >
                 アノミー1
               </button>
               <button
                 className={`target-btn ${currentInspectAnomy === 'anomy_2' ? 'active' : ''}`}
-                onClick={() => setCurrentInspectAnomy('anomy_2')}
+                onClick={() => { stopPreviewSound(); setCurrentInspectAnomy('anomy_2'); }}
               >
                 アノミー2
               </button>
@@ -492,6 +539,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   </div>
                 </div>
               )}
+
+              <section className="status-waveform-panel" aria-label="アノミーの波形表示">
+                <div className="status-waveform-heading">
+                  <strong>{isWaveformLive ? '実際の出力波形' : '基本波形'}</strong>
+                  <span>{isWaveformLive ? '試聴中' : waveformType === 'sine' ? 'SINE / なめらか' : waveformType === 'triangle' ? 'TRIANGLE / やわらか' : 'SQUARE / はっきり'}</span>
+                </div>
+                <svg className={`status-waveform ${isWaveformLive ? 'live' : ''}`} viewBox="0 0 320 64" role="img" aria-label={isWaveformLive ? '現在鳴っている音の波形' : `${waveformType}の基本波形`} preserveAspectRatio="none">
+                  <line x1="0" y1="32" x2="320" y2="32" className="waveform-center-line" />
+                  <polyline points={waveformPoints} className="waveform-line" />
+                </svg>
+                <span className="status-waveform-hint">音を聴くと、フィルターや効果を通った音の波形を表示します</span>
+              </section>
 
               <section className="effect-equipment" aria-label="音のアクセサリー">
                 <div className="effect-equipment-heading">

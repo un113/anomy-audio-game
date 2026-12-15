@@ -5,6 +5,8 @@ import { INSTRUMENT_DEFINITIONS } from './constants';
 export interface AnomyInstrument {
   triggerAttackRelease: (...args: Parameters<Tone.PolySynth['triggerAttackRelease']>) => void;
   releaseAll: (...args: Parameters<Tone.PolySynth['releaseAll']>) => void;
+  getWaveform: () => Float32Array;
+  readonly waveformType: 'sine' | 'triangle' | 'square';
   dispose: () => void;
   readonly disposed: boolean;
 }
@@ -16,6 +18,8 @@ class AnomyVoice implements AnomyInstrument {
     private synth: Tone.PolySynth,
     private noise: Tone.NoiseSynth | null,
     private nodes: Tone.ToneAudioNode[],
+    private waveform: Tone.Waveform,
+    readonly waveformType: 'sine' | 'triangle' | 'square',
   ) {}
 
   get disposed(): boolean {
@@ -34,6 +38,10 @@ class AnomyVoice implements AnomyInstrument {
   releaseAll(...args: Parameters<Tone.PolySynth['releaseAll']>): void {
     this.synth.releaseAll(...args);
     this.noise?.triggerRelease(args[0]);
+  }
+
+  getWaveform(): Float32Array {
+    return this.waveform.getValue();
   }
 
   dispose(): void {
@@ -84,7 +92,8 @@ export function createAnomyInstrument(
     wet: echoRate * 0.4,
   });
 
-  const nodes: Tone.ToneAudioNode[] = [filter, reverb];
+  const waveform = new Tone.Waveform(128);
+  const nodes: Tone.ToneAudioNode[] = [filter, reverb, waveform];
   let noise: Tone.NoiseSynth | null = null;
   const effect: AnomyEffectId | null = effectsMap[anomyId] ?? null;
 
@@ -112,7 +121,8 @@ export function createAnomyInstrument(
 
   previous.connect(reverb);
   reverb.connect(getMasterOutput());
-  return new AnomyVoice(synth, noise, nodes);
+  reverb.connect(waveform);
+  return new AnomyVoice(synth, noise, nodes, waveform, oscType);
 }
 
 export async function createInstrumentFromSelection(
