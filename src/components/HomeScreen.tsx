@@ -59,9 +59,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [currentInspectAnomy, setCurrentInspectAnomy] = useState<string>('anomy_1');
   const [searchStatus, setSearchStatus] = useState<string | null>(null);
   const [careTabOpen, setCareTabOpen] = useState(false);
+  const [feedFeedback, setFeedFeedback] = useState<{ text: string; full: boolean } | null>(null);
 
   const targetXRef = useRef<number>(270);
   const roomContentRef = useRef<HTMLDivElement>(null);
+  const feedFeedbackTimeoutRef = useRef<number | null>(null);
 
   // Wandering AI loop with natural breathing squish
   useEffect(() => {
@@ -123,6 +125,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   useEffect(() => {
     return () => {
       if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
+      if (feedFeedbackTimeoutRef.current !== null) clearTimeout(feedFeedbackTimeoutRef.current);
       clickSynthKeyRef.current = '';
       if (clickSynthRef.current && !clickSynthRef.current.disposed) {
         try {
@@ -220,15 +223,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const handleFeed = (statName: 'softness' | 'echo' | 'brightness') => {
     const currentStats = stats.anomy_1 || { softness: 0, echo: 0, brightness: 0 };
+    const statLabels = { softness: 'やわらかさ', echo: 'ひびき', brightness: 'あかるさ' };
+    if (feedFeedbackTimeoutRef.current !== null) clearTimeout(feedFeedbackTimeoutRef.current);
     if (currentStats[statName] >= 100) {
+      setFeedFeedback({ text: 'おなかいっぱい！', full: true });
+      feedFeedbackTimeoutRef.current = window.setTimeout(() => setFeedFeedback(null), 1100);
       return;
     }
     onUpdateStats({
       ...stats,
       anomy_1: { ...currentStats, [statName]: Math.min(100, currentStats[statName] + 10) },
     });
+    setFeedFeedback({ text: `ぱくっ！ ${statLabels[statName]} +10`, full: false });
+    feedFeedbackTimeoutRef.current = window.setTimeout(() => setFeedFeedback(null), 1100);
+    setIsWalking(false);
+    setIsSquishing(true);
     setIsJumping(true);
-    window.setTimeout(() => setIsJumping(false), 350);
+    window.setTimeout(() => { setIsJumping(false); setIsSquishing(false); }, 400);
   };
 
   useEffect(() => {
@@ -315,6 +326,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         >
           <div className={`anomy-sprite ${isSquishing ? 'squishing' : ''}`} />
         </div>
+
+        {feedFeedback && (
+          <div
+            className={`anomy-feed-feedback ${feedFeedback.full ? 'full' : ''}`}
+            style={{ left: `${anomyX + 44}px` }}
+            aria-live="polite"
+          >
+            {feedFeedback.text}
+          </div>
+        )}
 
         {careTabOpen && (
           <div className="care-feeding-tab" id="careFeedingTab" aria-label="アノミーのお世話">
