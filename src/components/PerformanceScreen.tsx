@@ -48,6 +48,8 @@ export const PerformanceScreen: React.FC<PerformanceScreenProps> = ({
   const [elapsed, setElapsed] = useState(0);
   const [totalDuration, setTotalDuration] = useState(0);
   const [midiTracks, setMidiTracks] = useState<MidiTrackVisual[]>([]);
+  const [anomyVolume, setAnomyVolume] = useState(100);
+  const anomyVolumeRef = useRef(100);
   const instrumentsRef = useRef<(PlayableInstrument | null)[]>([]);
   const eventIdsRef = useRef<number[]>([]);
   const bgmPlayerRef = useRef<Tone.Player | null>(null);
@@ -96,7 +98,9 @@ export const PerformanceScreen: React.FC<PerformanceScreenProps> = ({
 
       const instruments: (PlayableInstrument | null)[] = [];
       for (let index = 0; index < song.tracks.length; index += 1) {
-        instruments.push(await createInstrumentFromSelection(formation[index] ?? null, stats, effects));
+        const instrument = await createInstrumentFromSelection(formation[index] ?? null, stats, effects);
+        if (instrument && 'setVolume' in instrument) instrument.setVolume(anomyVolumeRef.current / 100);
+        instruments.push(instrument);
       }
       instrumentsRef.current = instruments;
       Tone.Transport.bpm.value = midi.header.tempos[0]?.bpm || 120;
@@ -135,6 +139,14 @@ export const PerformanceScreen: React.FC<PerformanceScreenProps> = ({
       setStatus('曲の再生に失敗しました');
     }
   }, [clearPlayback, effects, formation, setStatus, song, stats]);
+
+  const handleAnomyVolumeChange = (value: number) => {
+    anomyVolumeRef.current = value;
+    setAnomyVolume(value);
+    instrumentsRef.current.forEach(instrument => {
+      if (instrument && 'setVolume' in instrument) instrument.setVolume(value / 100);
+    });
+  };
 
   useEffect(() => {
     if (!active) return;
@@ -233,6 +245,12 @@ export const PerformanceScreen: React.FC<PerformanceScreenProps> = ({
       <div className="performance-progress">
         <div className="performance-progress-label"><span>{phase === 'playing' ? '伴奏とメロディを再生中' : phase === 'finished' ? '演奏が終わりました' : '曲の準備をしています'}</span><span>{formatTime(elapsed)} / {formatTime(totalDuration)}</span></div>
         <div className="performance-progress-track" role="progressbar" aria-label="曲の進行状況" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div>
+      </div>
+      <div className="performance-volume-debug" aria-label="アノミー音量デバッグ">
+        <label htmlFor="anomy-volume">アノミー音量 <strong>{anomyVolume}%</strong></label>
+        <input id="anomy-volume" type="range" min="0" max="200" step="5" value={anomyVolume} onChange={event => handleAnomyVolumeChange(Number(event.target.value))} />
+        <button type="button" onClick={() => handleAnomyVolumeChange(100)}>標準に戻す</button>
+        <small>伴奏の音量は変わりません</small>
       </div>
       <footer className="performance-footer">
         <button type="button" className="performance-back" onClick={() => { clearPlayback(); setStatus('編成を調整できます'); onBackToArrangement(); }}>編成に戻る</button>
