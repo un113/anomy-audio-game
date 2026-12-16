@@ -90,7 +90,7 @@ export const GrowScreen: React.FC<GrowScreenProps> = ({
       <div id="growStage">
         <div
           id="growAnomy"
-          className={`grow-room-sprite ${isJumping ? 'jump' : ''}`}
+          className={`grow-room-sprite ${growTargetId} ${isJumping ? 'jump' : ''}`}
           role="img"
           aria-label={currentTarget.name}
         />
