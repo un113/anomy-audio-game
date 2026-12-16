@@ -89,7 +89,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
                 >
                   <img className="arrange-slot-art" style={{ left: -position.left, top: -position.top }} src={assetPath(`images/arrangement/slot-${index + 1}.png`)} alt="" />
                   <span className="arrange-slot-content">
-                    {item && <img className="arrange-member-icon" src={item.icon} alt="" />}
+                    {item && <img className={`arrange-member-icon ${item.id}`} src={item.icon} alt="" />}
                     <span className="arrange-slot-name">{item?.name ?? '＋'}<small>{part.name}</small></span>
                   </span>
                 </button>
@@ -106,7 +106,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
                 const isAssigned = formation[selectedTrack] === item.id;
                 const assignedElsewhere = item.type === 'anomy' && Object.entries(formation).some(([index, id]) => Number(index) !== selectedTrack && id === item.id);
                 return (
-                  <button key={item.id} type="button" className={`arrange-choice ${item.type} ${isAssigned ? 'chosen' : ''} ${assignedElsewhere ? 'swap-available' : ''}`} aria-pressed={isAssigned} title={assignedElsewhere ? 'クリックすると担当パートを入れ替えます' : undefined} onClick={() => assignItem(item)}>
+                  <button key={item.id} type="button" className={`arrange-choice ${item.type} ${item.id} ${isAssigned ? 'chosen' : ''} ${assignedElsewhere ? 'swap-available' : ''}`} aria-pressed={isAssigned} title={assignedElsewhere ? 'クリックすると担当パートを入れ替えます' : undefined} onClick={() => assignItem(item)}>
                     <img src={item.icon} alt="" />
                     <span>{item.name}</span>
                     {assignedElsewhere
