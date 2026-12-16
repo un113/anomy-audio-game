@@ -645,6 +645,8 @@ body {
   animation: anomyMove 2.4s infinite ease-in-out, anomyJump 0.35s ease-out;
 }
 
+#growAnomy.anomy_2 { filter: hue-rotate(165deg) saturate(1.45); }
+
 #growAnomy.grow-room-sprite {
   width: 88px;
   height: 72px;
@@ -897,7 +899,6 @@ body {
 .arrange-slot:focus-visible { outline: 3px solid #3f367f; outline-offset: -5px; }
 .arrange-slot-content { position: absolute; z-index: 1; inset: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .arrange-member-icon { width: 52px; height: 48px; object-fit: contain; image-rendering: pixelated; }
-.arrange-member-icon.anomy_2, .arrange-choice.anomy_2 img { filter: hue-rotate(150deg) saturate(1.35); }
 .arrange-slot-name { display: block; min-width: 82px; max-width: 112px; padding: 4px 6px; border-radius: 3px; background: #ffffffdc; font-size: 11px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .arrange-slot-name small { display: block; margin-top: 2px; color: #635b78; font-size: 9px; font-weight: 500; }
 .arrange-tray { position: absolute; z-index: 2; left: 337px; top: 58px; width: 262px; height: 267px; box-sizing: border-box; padding: 7px 10px 30px; }
