@@ -945,6 +945,11 @@ body {
 .performance-progress-label { margin-bottom: 6px; color: #695b74; font-size: 11px; }
 .performance-progress-track { height: 8px; overflow: hidden; border: 1px solid #9d8ca9; background: #fff; }
 .performance-progress-track span { display: block; height: 100%; background: #8d7b99; transition: width .15s linear; }
+.performance-volume-debug { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 12px; border: 1px dashed #9d8ca9; background: #f3eff7; color: #514057; font-size: 12px; }
+.performance-volume-debug label { min-width: 120px; }
+.performance-volume-debug input { width: min(260px, 38vw); accent-color: #75618a; }
+.performance-volume-debug button { padding: 4px 8px; border: 1px solid #9d8ca9; border-radius: 3px; background: white; color: inherit; cursor: pointer; }
+.performance-volume-debug small { color: #796b82; }
 .performance-footer { justify-content: flex-start; margin-top: 14px; }
 .performance-replay { background: #e9ddf5; }
 @media (max-width: 620px) {
@@ -957,4 +962,5 @@ body {
   .performance-stage { min-height: 240px; padding: 13px 12px; }
   .performance-timeline-row { grid-template-columns: 64px minmax(0, 1fr); gap: 5px; }
   .performance-timeline-lane { height: 58px; }
+  .performance-volume-debug { flex-wrap: wrap; gap: 7px; }
 }
